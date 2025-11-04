@@ -1,0 +1,29 @@
+# === FASE 5: EVALUACIÓN ===
+# Se evalúa el modelo con métricas adicionales: matriz de confusión y reporte de clasificación.
+val_preds = model.predict(val_data)
+y_pred = np.argmax(val_preds, axis=1)
+y_true = val_data.classes
+
+# Filtrar solo las clases presentes en y_true para evitar errores
+present_classes = sorted(list(set(y_true)))
+present_labels = [class_names[i] for i in present_classes]
+
+# Matriz de confusión
+cm = confusion_matrix(y_true, y_pred)
+disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=present_labels)
+disp.plot(cmap=plt.cm.Blues)
+plt.title("Matriz de Confusión")
+plt.show()
+
+# Reporte de clasificación
+print("\n📋 Reporte de clasificación:")
+print(classification_report(y_true, y_pred, target_names=present_labels))
+
+# Gráfico de precisión por época
+plt.plot(history.history['accuracy'], label='Entrenamiento')
+plt.plot(history.history['val_accuracy'], label='Validación')
+plt.title('Precisión del modelo')
+plt.xlabel('Épocas')
+plt.ylabel('Precisión')
+plt.legend()
+plt.show()

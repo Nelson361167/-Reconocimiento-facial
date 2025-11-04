@@ -1,0 +1,21 @@
+# === FASE 4: MODELADO ===
+# Se define y entrena una red neuronal convolucional (CNN) para clasificación de imágenes.
+model = Sequential([
+    Conv2D(32, (3,3), activation='relu', input_shape=(img_height, img_width, 3)),
+    MaxPooling2D(2,2),
+    Conv2D(64, (3,3), activation='relu'),
+    MaxPooling2D(2,2),
+    Flatten(),
+    Dense(128, activation='relu'),
+    Dropout(0.5),
+    Dense(len(class_names), activation='softmax')
+])
+
+model.compile(optimizer='adam',
+              loss='categorical_crossentropy',
+              metrics=['accuracy'])
+
+model.summary()
+
+# Entrenamiento del modelo
+history = model.fit(train_data, validation_data=val_data, epochs=10)

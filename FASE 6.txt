@@ -1,0 +1,51 @@
+# === FASE 6: DESPLIEGUE ===
+# Se guarda el modelo entrenado y se usa en tiempo real con la cámara del celular.
+model.save('modelo_reconocimiento_facial.h5')
+print("✅ Modelo guardado como 'modelo_reconocimiento_facial.h5'")
+
+model = load_model('modelo_reconocimiento_facial.h5')
+
+def reconocimiento_en_vivo_desde_celular(model, url):
+    cap = cv2.VideoCapture(url)
+
+    if not cap.isOpened():
+        print("❌ No se pudo acceder al stream de la cámara")
+        return
+
+    print("📡 Conectado al stream. Presiona 'q' para salir.")
+
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            print("⚠ No se pudo leer el frame")
+            break
+
+        # Rotar el frame para vista vertical
+        frame_vertical = cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
+
+        # Preprocesar imagen
+        resized = cv2.resize(frame_vertical, (img_width, img_height))
+        img_array = resized / 255.0
+        img_array = np.expand_dims(img_array, axis=0)
+
+        # Predicción
+        prediction = model.predict(img_array)
+        predicted_class = np.argmax(prediction)
+        confidence = np.max(prediction) * 100
+
+        nombre = class_names[predicted_class]
+        texto = f"{nombre} ({confidence:.2f}%)"
+
+        # Mostrar resultado en pantalla
+        cv2.putText(frame_vertical, texto, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,0), 2)
+        cv2.imshow("Reconocimiento Facial Vertical", frame_vertical)
+
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
+
+# Conexión automática con la cámara IP del celular
+url_stream = "http://192.168.18.53:8080/video"
+reconocimiento_en_vivo_desde_celular(model, url_stream)
